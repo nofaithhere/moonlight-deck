@@ -13,53 +13,56 @@ Environment facts this plan relies on:
 
 ## Phase 0: repo, CI, local build
 
-- [ ] **0.1 Fork.** Create `nofaithhere/moonlight-deck` on GitHub as a fork of
+- [x] **0.1 Fork.** Create `nofaithhere/moonlight-deck` on GitHub as a fork of
   `moonlight-stream/moonlight-qt` (web UI "Fork" with a new name, or the API
   with a token). Locally: rename `origin` to `upstream`, add `origin` pointing
   at the fork, push `master` and `deck`.
   Verify: both branches visible on GitHub, Actions tab enabled.
 
-- [ ] **0.2 Trim CI.** Edit `.github/workflows/build.yml`: trigger on push to
+- [x] **0.2 Trim CI.** Edit `.github/workflows/build.yml`: trigger on push to
   `deck` and on `v*` tags; keep only the version step and the
   `build-appimage` call; drop Windows, macOS, Steam Link jobs. Add a
   `release` job that runs on tags and attaches the AppImage to a GitHub
   release. `build-appimage.yml` stays as upstream.
   Verify: a push to `deck` produces a downloadable AppImage artifact.
 
-- [ ] **0.3 Install script.** `scripts/deck-install.sh`: fetch the latest
+- [x] **0.3 Install script.** `scripts/deck-install.sh`: fetch the latest
   release AppImage via the GitHub API, save to `~/Applications/Moonlight-Deck.AppImage`,
   `chmod +x`, and print the steps to add it as a non-Steam game (automated
   shortcut editing is a follow-up). Verify on the Deck in Desktop Mode.
 
-- [ ] **0.4 Local Windows build.** Run `setup-deps.ps1`, then from a VS 2022
+- [x] **0.4 Local Windows build.** Run `setup-deps.ps1`, then from a VS 2022
   x64 developer shell: `C:\Qt\6.10.0\msvc2022_64\bin\qmake.exe moonlight-qt.pro`
   and `nmake release`. README asks for Qt 6.11; 6.10 is expected to work and
   this task confirms it. Write the exact commands to `docs/BUILDING-WINDOWS.md`.
   Verify: `Moonlight.exe` launches, shows the PC grid, pairs with Apollo.
+  Done: `scripts/build-windows-dev.bat` + `docs/BUILDING-WINDOWS.md`. Qt 6.10.0
+  installed via aqtinstall. Launch verified; pairing not yet (no host reachable
+  from the dev PC).
 
 ## Phase 1: Milestone 1 fixes
 
-- [ ] **1.1 Platform detection.** Add to `app/backend/systemproperties.{h,cpp}`
+- [x] **1.1 Platform detection.** Add to `app/backend/systemproperties.{h,cpp}`
   (already a QML singleton): `isSteamDeck` (DMI product name `Jupiter` or
   `Galileo`, or `SteamDeck` env), `isGamescope` (`GAMESCOPE_WAYLAND_DISPLAY`
   set or `XDG_CURRENT_DESKTOP` == `gamescope`), `isSteamOS` (`/etc/os-release`
   `ID=steamos`). Linux only; false elsewhere. Log the result at startup.
   Verify: log line on the Deck in Game Mode and Desktop Mode; false on Windows.
 
-- [ ] **1.2 Input debug logging.** Env `MOONLIGHT_INPUT_DEBUG=1`. In
+- [x] **1.2 Input debug logging.** Env `MOONLIGHT_INPUT_DEBUG=1`. In
   `SdlGamepadKeyNavigation::sendKey` log `synthetic key=<Qt::Key> t=<ms>`. In
   the filter from 1.3 log `native key=<Qt::Key> t=<ms> dropped=<bool>`.
   Verify: on the Deck, press B on the app grid and read the log. This decides
   whether the double-Escape theory is right before 1.3 is accepted.
 
-- [ ] **1.3 Input dedup filter.** New `app/gui/inputdedupfilter.{h,cpp}`.
+- [x] **1.3 Input dedup filter.** New `app/gui/inputdedupfilter.{h,cpp}`.
   `sendKey` sets a static "inSyntheticSend" flag around `sendEvent` and records
   (key, timestamp) in a small ring. The filter, installed on the root
   `QQuickWindow` after `engine.load` in `app/main.cpp`, drops a KeyPress or
   KeyRelease that is not synthetic and matches a recorded key within 100 ms.
   Verify: debug log shows the second Escape dropped; B pops exactly one view.
 
-- [ ] **1.4 Root back action.** `StreamingPreferences`: enum `RootBackAction
+- [x] **1.4 Root back action.** `StreamingPreferences`: enum `RootBackAction
   { RBA_NONE, RBA_CONFIRM, RBA_QUIT }`, property `rootBackAction`, key
   `rootbackaction`. Default: `RBA_NONE` when `isSteamDeck || isGamescope`,
   else `RBA_CONFIRM`. `main.qml` Escape and Back handlers at depth 1 switch
@@ -67,20 +70,23 @@ Environment facts this plan relies on:
   Verify: at the PC grid, B does nothing on the Deck by default; the setting
   changes the behavior; desktop behavior unchanged.
 
-- [ ] **1.5 Placeholder detection moves to C++.** `AppView.qml` detects
+- [x] **1.5 Placeholder detection moves to C++.** `AppView.qml` detects
   placeholder art by comparing `Image.sourceSize` to known dimensions, which
   breaks once we set `sourceSize` for scaled decoding. Move it: in
   `BoxArtManager` read the cached file's size with `QImageReader::size()` and
   expose `boxartIsPlaceholder` from `AppModel`. Verify: an app with no art
   still shows the running/resume badge offset correctly.
 
-- [ ] **1.6 Thumbnail rendering.** `AppView.qml` Image: `sourceSize` bound to
+- [x] **1.6 Thumbnail rendering.** `AppView.qml` Image: `sourceSize` bound to
   the cell art size times `Screen.devicePixelRatio`, `mipmap: true`,
   `smooth: true`, `asynchronous: true`; remove the `onSourceSizeChanged`
   resize hack. Verify: side-by-side screenshots at 1280x800 before and after;
   edges and text in box art are crisp.
+  Note: cell sizes stay fixed in logical pixels; 1.7's scale factor handles
+  larger displays, and 230 px cells already give five columns at 1280 wide.
+  Screenshot comparison still pending (needs a reachable Apollo host).
 
-- [ ] **1.7 UI scale for TV.** In `app/main.cpp`, before `QGuiApplication`:
+- [x] **1.7 UI scale for TV.** In `app/main.cpp`, before `QGuiApplication`:
   if `QT_SCALE_FACTOR` is unset and the platform is gamescope or Steam Deck,
   read the primary display height with SDL and set `QT_SCALE_FACTOR` to
   `clamp(height / 800, 1.0, 2.7)`. The stream window is SDL, so it is not
