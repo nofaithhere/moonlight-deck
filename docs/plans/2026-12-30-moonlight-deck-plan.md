@@ -104,36 +104,38 @@ Environment facts this plan relies on:
 
 ## Phase 2: Milestone 2 UI redesign
 
-- [ ] **2.1 Theme singleton.** `app/gui/Theme.qml` (QML singleton registered in
+- [x] **2.1 Theme singleton.** `app/gui/Theme.qml` (QML singleton registered in
   `qml.qrc` with a `qmldir`): colors, spacing, radii, font sizes. Apply to
   `main.qml` background and toolbar first.
   Verify: app renders with the new palette, nothing else changes.
 
-- [ ] **2.2 Button hints bar.** `app/gui/ButtonHintsBar.qml` as the
+- [x] **2.2 Button hints bar.** `app/gui/ButtonHintsBar.qml` as the
   `ApplicationWindow.footer`. Shows A/B/X/Y glyphs with labels; each view sets
   a `hints` property it reads. Hidden when no gamepad is connected.
   Verify: labels update when switching views.
 
-- [ ] **2.3 Host pill row.** `app/gui/HostSwitcher.qml` driven by
+- [x] **2.3 Host pill row.** `app/gui/HostSwitcher.qml` driven by
   `ComputerModel`. Remembers the last host in a new preference
   `lasthostuuid`; auto-selects when exactly one host is online. Add-host and
   pairing flows move into a menu on the row (long-press X or the toolbar).
   Verify: start the app, the last host's games appear without a click.
 
-- [ ] **2.4 Hero area.** `app/gui/HeroPanel.qml`: blurred enlarged box art
+- [x] **2.4 Hero area.** `app/gui/HeroPanel.qml`: blurred enlarged box art
   backdrop (`MultiEffect` blur), sharp art, title, HDR and running badges,
   Resume and Quit buttons bound to the current app. Reads the focused index
   from the grid.
   Verify: focus moves update the hero within a frame; Resume/Quit work.
 
-- [ ] **2.5 Focus-driven grid.** New `app/gui/GameGrid.qml` replacing the
+- [x] **2.5 Focus-driven grid.** New `app/gui/GameGrid.qml` replacing the
   delegate visuals in `AppView.qml`: focused tile scales 1.08x with a glow,
   no tooltips, no names under tiles. Keep `NavigableItemDelegate` and the
   context menu. Verify: D-pad and stick navigation at 60 fps on the Deck.
 
-- [ ] **2.6 Home view.** `app/gui/HomeView.qml` composes 2.3, 2.4, 2.5 and
+- [x] **2.6 Home view.** `app/gui/HomeView.qml` composes 2.3, 2.4, 2.5 and
   becomes `initialView`. `PcView` remains reachable for first-run with no
   hosts. Verify: one screen from launch to stream for a paired host.
+  Done 2026-12-31 (first pass). Verified locally with an unpaired host only;
+  the paired/grid/hero path still needs a paired Apollo host to confirm.
 
 - [ ] **2.7 Settings pages.** Split `SettingsView.qml` into
   `settings/{Stream,Video,Audio,Input,UI}Page.qml` with a left rail and
