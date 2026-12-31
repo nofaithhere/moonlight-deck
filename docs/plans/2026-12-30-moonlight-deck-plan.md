@@ -98,7 +98,7 @@ Environment facts this plan relies on:
   `NavigableMessageDialog`. If D-pad left/right does not move between Yes/No,
   fix focus handling in the delegate. If it works, close the task with a note.
 
-- [ ] **1.9 Tag v0.1.0.** CI builds the release; install on the Deck via 0.3.
+- [ ] **1.9 Tag deck-v0.1.0.** (Tags are `deck-v*`: the fork inherits upstream `v*` tags.) CI builds the release; install on the Deck via 0.3.
   Run the on-device matrix: Game Mode handheld, Game Mode docked, Desktop
   Mode. Record results in `docs/plans/testing-log.md`.
 
@@ -145,7 +145,7 @@ Environment facts this plan relies on:
   via Theme: larger text, min width, PIN shown large and persistent in the
   pairing dialog. Verify: readable from a couch at 4K; gamepad nav intact.
 
-- [ ] **2.9 Tag v0.2.0.** Repeat the on-device matrix; update testing log.
+- [ ] **2.9 Tag deck-v0.2.0.** Repeat the on-device matrix; update testing log.
 
 ## Follow-ups (not scheduled)
 

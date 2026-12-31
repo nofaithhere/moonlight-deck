@@ -11,7 +11,7 @@ on:
       - deck
       - 'deck/**'
     tags:
-      - 'v*'
+      - 'deck-v*'   # upstream's v* tags also exist in this fork
   pull_request:
     branches:
       - deck
@@ -31,8 +31,8 @@ jobs:
         id: set-ci-version
         shell: bash
         run: |
-          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            CI_VERSION="${GITHUB_REF#refs/tags/v}"
+          if [[ "${GITHUB_REF}" == refs/tags/deck-v* ]]; then
+            CI_VERSION="${GITHUB_REF#refs/tags/deck-v}"
           else
             CI_VERSION=`echo ${GITHUB_SHA} | cut -c1-6`
           fi
@@ -45,7 +45,7 @@ jobs:
       ci_version: ${{ needs.setup.outputs.ci_version }}
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/deck-v')
     needs: [setup, build-appimage]
     runs-on: ubuntu-latest
     steps:
@@ -66,5 +66,5 @@ jobs:
         run: |
           gh release create "${GITHUB_REF_NAME}" dist/*.AppImage \
             --repo "${GITHUB_REPOSITORY}" \
-            --title "Moonlight Deck ${GITHUB_REF_NAME}" \
+            --title "Moonlight Deck ${GITHUB_REF_NAME#deck-}" \
             --generate-notes
