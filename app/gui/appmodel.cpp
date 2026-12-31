@@ -109,6 +109,8 @@ QVariant AppModel::data(const QModelIndex &index, int role) const
     case BoxArtRole:
         // FIXME: const-correctness
         return const_cast<BoxArtManager&>(m_BoxArtManager).loadBoxArt(m_Computer, app);
+    case BoxArtPlaceholderRole:
+        return const_cast<BoxArtManager&>(m_BoxArtManager).isPlaceholder(m_Computer, app);
     case HiddenRole:
         return app.hidden;
     case AppIdRole:
@@ -129,6 +131,7 @@ QHash<int, QByteArray> AppModel::roleNames() const
     names[NameRole] = "name";
     names[RunningRole] = "running";
     names[BoxArtRole] = "boxart";
+    names[BoxArtPlaceholderRole] = "boxartIsPlaceholder";
     names[HiddenRole] = "hidden";
     names[AppIdRole] = "appid";
     names[DirectLaunchRole] = "directLaunch";
@@ -350,7 +353,7 @@ void AppModel::handleBoxArtLoaded(QSharedPointer<NvComputer> computer, NvApp app
         // Let our view know the box art data has changed for this app
         emit dataChanged(createIndex(index, 0),
                          createIndex(index, 0),
-                         QVector<int>() << BoxArtRole);
+                         QVector<int>() << BoxArtRole << BoxArtPlaceholderRole);
     }
     else {
         qWarning() << "App not found for box art callback:" << app.name;

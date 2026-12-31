@@ -1,4 +1,6 @@
 #include "boxartmanager.h"
+
+#include <QImageReader>
 #include "../path.h"
 
 #include <QCoreApplication>
@@ -107,6 +109,39 @@ QUrl BoxArtManager::loadBoxArt(QSharedPointer<NvComputer> computer, NvApp& app)
     // Return the placeholder then we can notify the caller
     // later when the real image is ready.
     return QUrl("qrc:/res/no_app_image.png");
+}
+
+bool BoxArtManager::isPlaceholder(QSharedPointer<NvComputer> computer, const NvApp& app)
+{
+    QString path = getFilePathForBoxArt(computer, app.id);
+
+    auto cached = m_PlaceholderCache.constFind(path);
+    if (cached != m_PlaceholderCache.constEnd()) {
+        return cached.value();
+    }
+
+    bool placeholder;
+    QReadLocker lock(&s_CacheLock);
+    QFile cacheFile(path);
+    if (computer->isDeleted() || !cacheFile.exists() || cacheFile.size() == 0) {
+        // No art yet (or ever): we show no_app_image.png. Don't cache this result,
+        // because a fetch may complete later.
+        return true;
+    }
+    else {
+        // Nearly all of Nvidia's official box art does not match the dimensions of placeholder
+        // images, however the one known exception is Overcooked. Therefore, we only execute
+        // the GFE placeholder image size checks for app collector apps (manually added GFE
+        // apps and non-Nvidia hosts like Sunshine/Apollo), since officially supported GFE
+        // games always have box art.
+        QSize size = QImageReader(path).size();
+        placeholder = app.isAppCollectorGame &&
+                      (size == QSize(130, 180) ||  // GFE 2.0 placeholder image
+                       size == QSize(628, 888));   // GFE 3.0 placeholder image
+    }
+
+    m_PlaceholderCache.insert(path, placeholder);
+    return placeholder;
 }
 
 void BoxArtManager::deleteBoxArt(QSharedPointer<NvComputer> computer)

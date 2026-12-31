@@ -66,6 +66,8 @@
 #include "backend/autoupdatechecker.h"
 #include "backend/computermanager.h"
 #include "backend/systemproperties.h"
+#include "backend/platforminfo.h"
+#include "streaming/streamutils.h"
 #include "streaming/session.h"
 #include "settings/streamingpreferences.h"
 #include "gui/sdlgamepadkeynavigation.h"
@@ -825,6 +827,25 @@ int main(int argc, char *argv[])
     // "aspect" for all desktops.
     if (!qgetenv("XDG_CURRENT_DESKTOP").contains("KDE")) {
         SDL_SetHint("SDL_VIDEO_WAYLAND_MODE_SCALING", "aspect");
+    }
+
+    // Moonlight Deck: the UI is laid out for the Deck's 1280x800 panel. In a console
+    // session (Steam Deck / gamescope) on a larger display, such as a Steam Machine on
+    // a 4K TV, scale the whole Qt UI with the display height so it stays readable from
+    // the couch. The stream window is SDL-owned and unaffected. Users can override by
+    // setting QT_SCALE_FACTOR themselves.
+    if (PlatformInfo::isConsoleSession() && !qEnvironmentVariableIsSet("QT_SCALE_FACTOR")) {
+        SDL_DisplayMode nativeMode;
+        SDL_Rect safeArea;
+        if (StreamUtils::getNativeDesktopMode(0, &nativeMode, &safeArea) && nativeMode.h > 0) {
+            double scale = qBound(1.0, nativeMode.h / 800.0, 2.7);
+            if (scale > 1.01) {
+                qputenv("QT_SCALE_FACTOR", QByteArray::number(scale, 'f', 2));
+            }
+            SDL_LogInfo(SDL_LOG_CATEGORY_APPLICATION,
+                        "Console session on %dx%d display: UI scale factor %.2f",
+                        nativeMode.w, nativeMode.h, scale);
+        }
     }
 
     QGuiApplication app(argc, argv);

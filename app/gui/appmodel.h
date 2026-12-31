@@ -16,6 +16,7 @@ class AppModel : public QAbstractListModel
         NameRole = Qt::UserRole,
         RunningRole,
         BoxArtRole,
+        BoxArtPlaceholderRole,
         HiddenRole,
         AppIdRole,
         DirectLaunchRole,

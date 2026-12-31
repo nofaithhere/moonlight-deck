@@ -1,6 +1,7 @@
 import QtQuick 2.9
 import QtQuick.Controls 2.2
 import QtQuick.Controls.Material 2.2
+import QtQuick.Window 2.2
 
 import AppModel 1.0
 import ComputerManager 1.0
@@ -78,26 +79,26 @@ CenteredGridView {
         opacity: model.hidden ? 0.4 : 1.0
 
         Image {
-            // Nearly all of Nvidia's official box art does not match the dimensions of placeholder
-            // images, however the one known exception is Overcooked. Therefore, we only execute
-            // the GFE placeholder image size checks for app collector apps (manually added GFE
-            // apps and non-Nvidia hosts like Sunshine), since officially supported GFE games
-            // always have box art. Our own no_app_image.png fallback is always a placeholder.
-            property bool isPlaceholder:
-                (sourceSize.width === 200 && sourceSize.height === 266) || // Our no_app_image.png
-                (model.appCollectorGame &&
-                 ((sourceSize.width === 130 && sourceSize.height === 180) || // GFE 2.0 placeholder image
-                  (sourceSize.width === 628 && sourceSize.height === 888)))  // GFE 3.0 placeholder image
+            // Placeholder detection lives in BoxArtManager (C++) because sourceSize
+            // below is a decode target, not the file's real dimensions.
+            property bool isPlaceholder: model.boxartIsPlaceholder
 
             id: appIcon
             anchors.horizontalCenter: parent.horizontalCenter
             y: 10
+            width: 200
+            height: 267
             source: model.boxart
 
-            onSourceSizeChanged: {
-                width = 200
-                height = 267
-            }
+            // Decode once at the exact on-screen size in device pixels. Hosts commonly
+            // serve 600x900 or larger; letting the GPU bilinear-downscale that into a
+            // 200x267 quad is what made box art look soft and aliased.
+            sourceSize.width: Math.round(width * Screen.devicePixelRatio)
+            sourceSize.height: Math.round(height * Screen.devicePixelRatio)
+            fillMode: Image.PreserveAspectCrop
+            smooth: true
+            mipmap: true
+            asynchronous: true
 
             // Display a tooltip with the full name if it's truncated
             ToolTip.text: model.name
