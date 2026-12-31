@@ -21,5 +21,8 @@
         <file>gui/CliPair.qml</file>
         <file>gui/Theme.qml</file>
         <file>gui/ButtonHintsBar.qml</file>
+        <file>gui/HostSwitcher.qml</file>
+        <file>gui/HeroPanel.qml</file>
+        <file>gui/HomeView.qml</file>
     </qresource>
 </RCC>

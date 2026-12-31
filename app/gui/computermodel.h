@@ -4,6 +4,7 @@
 #include "streaming/session.h"
 
 #include <QAbstractListModel>
+#include <QVariantMap>
 #include <QVector>
 
 class ComputerModel : public QAbstractListModel
@@ -48,6 +49,12 @@ public:
     Q_INVOKABLE void renameComputer(QString uuid, QString name);
 
     Q_INVOKABLE Session* createSessionForCurrentGame(int computerIndex);
+
+    // Row of the computer with this uuid, or -1
+    Q_INVOKABLE int indexOfComputer(QString uuid);
+
+    // Snapshot of the display roles for one row, for QML logic that is not a delegate
+    Q_INVOKABLE QVariantMap computerInfo(int computerIndex);
 
 signals:
     void pairingCompleted(QVariant error);

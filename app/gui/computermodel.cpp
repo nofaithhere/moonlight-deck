@@ -118,6 +118,35 @@ QHash<int, QByteArray> ComputerModel::roleNames() const
     return names;
 }
 
+int ComputerModel::indexOfComputer(QString uuid)
+{
+    for (int i = 0; i < m_Computers.count(); i++) {
+        if (m_Computers[i]->uuid == uuid) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+QVariantMap ComputerModel::computerInfo(int computerIndex)
+{
+    QVariantMap info;
+    if (computerIndex < 0 || computerIndex >= m_Computers.count()) {
+        return info;
+    }
+
+    QModelIndex idx = createIndex(computerIndex, 0);
+    info["name"] = data(idx, NameRole);
+    info["online"] = data(idx, OnlineRole);
+    info["paired"] = data(idx, PairedRole);
+    info["busy"] = data(idx, BusyRole);
+    info["wakeable"] = data(idx, WakeableRole);
+    info["statusUnknown"] = data(idx, StatusUnknownRole);
+    info["serverSupported"] = data(idx, ServerSupportedRole);
+    info["uuid"] = data(idx, UuidRole);
+    return info;
+}
+
 Session* ComputerModel::createSessionForCurrentGame(int computerIndex)
 {
     Q_ASSERT(computerIndex >= 0 && computerIndex < m_Computers.count());

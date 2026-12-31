@@ -165,6 +165,7 @@ public:
     Q_PROPERTY(bool keepAwake MEMBER keepAwake NOTIFY keepAwakeChanged)
     Q_PROPERTY(CaptureSysKeysMode captureSysKeysMode MEMBER captureSysKeysMode NOTIFY captureSysKeysModeChanged)
     Q_PROPERTY(RootBackAction rootBackAction MEMBER rootBackAction NOTIFY rootBackActionChanged)
+    Q_PROPERTY(QString lastHostUuid MEMBER lastHostUuid NOTIFY lastHostUuidChanged)
     Q_PROPERTY(Language language MEMBER language NOTIFY languageChanged);
 
     Q_INVOKABLE bool retranslate();
@@ -209,6 +210,7 @@ public:
     Language language;
     CaptureSysKeysMode captureSysKeysMode;
     RootBackAction rootBackAction;
+    QString lastHostUuid;
     RendererSelection rendererSelection;
 
 signals:
@@ -246,6 +248,7 @@ signals:
     void swapFaceButtonsChanged();
     void captureSysKeysModeChanged();
     void rootBackActionChanged();
+    void lastHostUuidChanged();
     void keepAwakeChanged();
     void languageChanged();
     void rendererSelectionChanged();

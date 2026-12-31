@@ -21,6 +21,7 @@ class AppModel : public QAbstractListModel
         AppIdRole,
         DirectLaunchRole,
         AppCollectorGameRole,
+        HdrSupportedRole,
     };
 
 public:

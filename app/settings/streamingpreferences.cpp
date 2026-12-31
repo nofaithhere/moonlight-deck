@@ -51,6 +51,7 @@
 #define SER_SWAPFACEBUTTONS "swapfacebuttons"
 #define SER_CAPTURESYSKEYS "capturesyskeys"
 #define SER_ROOTBACKACTION "rootbackaction"
+#define SER_LASTHOSTUUID "lasthostuuid"
 #define SER_KEEPAWAKE "keepawake"
 #define SER_LANGUAGE "language"
 #define SER_RENDERER "renderer"
@@ -162,6 +163,7 @@ void StreamingPreferences::reload()
                                                  static_cast<int>(PlatformInfo::isConsoleSession() ?
                                                                   RootBackAction::RBA_NONE :
                                                                   RootBackAction::RBA_CONFIRM)).toInt());
+    lastHostUuid = settings.value(SER_LASTHOSTUUID, QString()).toString();
     audioConfig = static_cast<AudioConfig>(settings.value(SER_AUDIOCFG,
                                                   static_cast<int>(AudioConfig::AC_STEREO)).toInt());
     videoCodecConfig = static_cast<VideoCodecConfig>(settings.value(SER_VIDEOCFG,
@@ -370,6 +372,7 @@ void StreamingPreferences::save()
     settings.setValue(SER_SWAPFACEBUTTONS, swapFaceButtons);
     settings.setValue(SER_CAPTURESYSKEYS, captureSysKeysMode);
     settings.setValue(SER_ROOTBACKACTION, static_cast<int>(rootBackAction));
+    settings.setValue(SER_LASTHOSTUUID, lastHostUuid);
     settings.setValue(SER_KEEPAWAKE, keepAwake);
 }
 

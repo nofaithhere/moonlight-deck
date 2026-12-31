@@ -1,5 +1,6 @@
 #include "inputdedupfilter.h"
 
+#include <QCoreApplication>
 #include <QKeyEvent>
 #include <QWindow>
 #include <QDebug>

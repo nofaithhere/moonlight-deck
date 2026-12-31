@@ -354,7 +354,15 @@ void SdlGamepadKeyNavigation::setUiNavMode(bool uiNavMode)
 int SdlGamepadKeyNavigation::connectedGamepadCount()
 {
     // Safe to call from a QML binding before enable()
-    return m_Enabled ? getConnectedGamepads() : 0;
+    int count = m_Enabled ? getConnectedGamepads() : 0;
+
+    // MOONLIGHT_FORCE_GAMEPAD_UI=1 previews the gamepad-oriented UI (button
+    // hints, initial grid highlight) on a desktop with no controller attached.
+    static const bool forceGamepadUi = qEnvironmentVariableIntValue("MOONLIGHT_FORCE_GAMEPAD_UI") != 0;
+    if (forceGamepadUi && count == 0) {
+        count = 1;
+    }
+    return count;
 }
 
 int SdlGamepadKeyNavigation::getConnectedGamepads()

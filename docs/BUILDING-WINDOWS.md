@@ -38,6 +38,7 @@ Useful environment variables while testing:
 | `MOONLIGHT_INPUT_DEBUG=1` | Log every key event with its source (native or gamepad-synthetic) and whether the dedup filter dropped it. |
 | `QT_LOGGING_TO_CONSOLE=1` | Print the log to the console instead of only the log file. |
 | `QT_SCALE_FACTOR=2.7` | Preview the TV layout at 4K scale in a window. |
+| `MOONLIGHT_FORCE_GAMEPAD_UI=1` | Show the gamepad button hints and initial grid highlight with no controller attached. |
 
 ## Notes
 

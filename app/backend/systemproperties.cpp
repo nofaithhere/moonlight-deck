@@ -2,6 +2,7 @@
 #include "platforminfo.h"
 #include "utils.h"
 
+#include <QDebug>
 #include <QGuiApplication>
 #include <QLibraryInfo>
 #include <QSysInfo>
