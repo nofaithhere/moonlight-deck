@@ -69,6 +69,7 @@ void SdlGamepadKeyNavigation::enable()
     }
 
     m_Enabled = true;
+    emit connectedGamepadsChanged();
 
     // Start the polling timer if the window is focused
     updateTimerState();
@@ -219,6 +220,7 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
                 // before we've processed the add event.
                 if (!m_Gamepads.contains(gc)) {
                     m_Gamepads.append(gc);
+                    emit connectedGamepadsChanged();
                 }
                 else {
                     // We already have this game controller open
@@ -244,6 +246,7 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
             SDL_GameController* gc = SDL_GameControllerFromInstanceID(event.cdevice.which);
             if (gc != nullptr && m_Gamepads.removeOne(gc)) {
                 SDL_GameControllerClose(gc);
+                emit connectedGamepadsChanged();
             }
             break;
         }
@@ -346,6 +349,12 @@ void SdlGamepadKeyNavigation::pumpGamepadEvents()
 void SdlGamepadKeyNavigation::setUiNavMode(bool uiNavMode)
 {
     m_UiNavMode = uiNavMode;
+}
+
+int SdlGamepadKeyNavigation::connectedGamepadCount()
+{
+    // Safe to call from a QML binding before enable()
+    return m_Enabled ? getConnectedGamepads() : 0;
 }
 
 int SdlGamepadKeyNavigation::getConnectedGamepads()

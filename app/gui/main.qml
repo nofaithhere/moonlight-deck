@@ -9,6 +9,7 @@ import AutoUpdateChecker 1.0
 import StreamingPreferences 1.0
 import SystemProperties 1.0
 import SdlGamepadKeyNavigation 1.0
+import MoonlightDeck 1.0
 
 ApplicationWindow {
     property bool pollingActive: false
@@ -20,17 +21,22 @@ ApplicationWindow {
 
     id: window
     width: 1280
-    height: 600
+    height: 800
+
+    // Moonlight Deck palette
+    Material.background: Theme.background
+    Material.foreground: Theme.text
+    Material.accent: Theme.accent
+
+    // Default gamepad hints; a view can override with its own `buttonHints` property.
+    readonly property var defaultButtonHints: [
+        { button: "A", label: qsTr("Select") },
+        { button: "B", label: qsTr("Back") },
+        { button: "Y", label: qsTr("Settings") }
+    ]
 
     // This function runs prior to creation of the initial StackView item
     function doEarlyInit() {
-        // Override the background color to Material 2 colors for Qt 6.5+
-        // in order to improve contrast between GFE's placeholder box art
-        // and the background of the app grid.
-        if (SystemProperties.usesMaterial3Theme) {
-            Material.background = "#303030"
-        }
-
         SdlGamepadKeyNavigation.enable()
     }
 
@@ -183,6 +189,21 @@ ApplicationWindow {
         }
     }
 
+    footer: ButtonHintsBar {
+        // Shown only while navigating with a gamepad, and never during a stream
+        // (views hide the toolbar when streaming).
+        visible: toolBar.visible && SdlGamepadKeyNavigation.connectedGamepads > 0
+        hints: {
+            var item = stackView.currentItem
+            var list = (item && item.buttonHints !== undefined) ? item.buttonHints : defaultButtonHints
+            // Drop the Back hint at the top level when Back does nothing there
+            if (stackView.depth <= 1 && StreamingPreferences.rootBackAction === StreamingPreferences.RBA_NONE) {
+                list = list.filter(function(h) { return h.button !== "B" })
+            }
+            return list
+        }
+    }
+
     // This timer keeps us polling for 5 minutes of inactivity
     // to allow the user to work with Moonlight on a second display
     // while dealing with configuration issues. This will ensure
@@ -275,9 +296,13 @@ ApplicationWindow {
 
     header: ToolBar {
         id: toolBar
-        height: 60
+        height: Theme.toolbarHeight
         anchors.topMargin: 5
         anchors.bottomMargin: 5
+
+        background: Rectangle {
+            color: Theme.surface
+        }
 
         Label {
             id: titleLabel

@@ -20,6 +20,13 @@ CenteredGridView {
     bottomMargin: 5
     cellWidth: 230; cellHeight: 297;
 
+    readonly property var buttonHints: [
+        { button: "A", label: qsTr("Play") },
+        { button: "X", label: qsTr("Options") },
+        { button: "B", label: qsTr("Back") },
+        { button: "Y", label: qsTr("Settings") }
+    ]
+
     function computerLost()
     {
         // Go back to the PC view on PC loss

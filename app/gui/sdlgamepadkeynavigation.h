@@ -13,6 +13,10 @@ class SdlGamepadKeyNavigation : public QObject
 {
     Q_OBJECT
 
+    // Number of connected game controllers, with change notification for QML
+    // (hotplug and enable()). 0 until enable() is called.
+    Q_PROPERTY(int connectedGamepads READ connectedGamepadCount NOTIFY connectedGamepadsChanged)
+
 public:
     SdlGamepadKeyNavigation(StreamingPreferences* prefs);
 
@@ -27,6 +31,11 @@ public:
     Q_INVOKABLE void setUiNavMode(bool settingsMode);
 
     Q_INVOKABLE int getConnectedGamepads();
+
+    int connectedGamepadCount();
+
+signals:
+    void connectedGamepadsChanged();
 
 private:
     void sendKey(QEvent::Type type, Qt::Key key, Qt::KeyboardModifiers modifiers = Qt::NoModifier);

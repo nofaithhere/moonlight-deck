@@ -12,6 +12,11 @@ Flickable {
     id: settingsPage
     objectName: qsTr("Settings")
 
+    readonly property var buttonHints: [
+        { button: "A", label: qsTr("Change") },
+        { button: "B", label: qsTr("Back") }
+    ]
+
     signal languageChanged()
 
     boundsBehavior: Flickable.OvershootBounds

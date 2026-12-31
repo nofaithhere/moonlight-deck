@@ -20,6 +20,13 @@ CenteredGridView {
     cellWidth: 310; cellHeight: 330;
     objectName: qsTr("Computers")
 
+    readonly property var buttonHints: [
+        { button: "A", label: qsTr("Open") },
+        { button: "X", label: qsTr("Options") },
+        { button: "B", label: qsTr("Back") },
+        { button: "Y", label: qsTr("Settings") }
+    ]
+
     Component.onCompleted: {
         // Don't show any highlighted item until interacting with them.
         // We do this here instead of onActivated to avoid losing the user's
