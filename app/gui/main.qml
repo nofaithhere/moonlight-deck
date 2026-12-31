@@ -129,6 +129,22 @@ ApplicationWindow {
             }
         }
 
+        // Back/Escape at the top-level view: behavior is configurable because
+        // on Steam Deck / Game Mode, Steam already owns "exit to launcher".
+        function handleRootBack() {
+            switch (StreamingPreferences.rootBackAction) {
+            case StreamingPreferences.RBA_NONE:
+                break
+            case StreamingPreferences.RBA_QUIT:
+                Qt.quit()
+                break
+            case StreamingPreferences.RBA_CONFIRM:
+            default:
+                quitConfirmationDialog.open()
+                break
+            }
+        }
+
         Keys.onEscapePressed: {
             if (!toolBar.visible || stackView.busy) {
                 return
@@ -138,7 +154,7 @@ ApplicationWindow {
                 goBack()
             }
             else {
-                quitConfirmationDialog.open()
+                handleRootBack()
             }
         }
 
@@ -151,7 +167,7 @@ ApplicationWindow {
                 goBack()
             }
             else {
-                quitConfirmationDialog.open()
+                handleRootBack()
             }
         }
 

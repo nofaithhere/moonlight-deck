@@ -1,4 +1,5 @@
 #include "systemproperties.h"
+#include "platforminfo.h"
 #include "utils.h"
 
 #include <QGuiApplication>
@@ -46,6 +47,13 @@ SystemProperties::SystemProperties()
     isRunningWayland = WMUtils::isRunningWayland();
     isRunningXWayland = isRunningWayland && QGuiApplication::platformName() == "xcb";
     usesMaterial3Theme = QLibraryInfo::version() >= QVersionNumber(6, 5, 0);
+
+    isSteamDeck = PlatformInfo::isSteamDeck();
+    isGamescope = PlatformInfo::isGamescope();
+    isSteamOS = PlatformInfo::isSteamOS();
+    isConsoleSession = PlatformInfo::isConsoleSession();
+    qInfo() << "Platform: steamDeck=" << isSteamDeck << "gamescope=" << isGamescope
+            << "steamOS=" << isSteamOS << "consoleSession=" << isConsoleSession;
 
 #ifdef Q_OS_DARWIN
     isDarwin = true;

@@ -4,6 +4,7 @@
 #include <QQmlContext>
 #include <QIcon>
 #include <QQuickStyle>
+#include <QQuickWindow>
 #include <QMutex>
 #include <QtDebug>
 #include <QNetworkProxy>
@@ -68,6 +69,7 @@
 #include "streaming/session.h"
 #include "settings/streamingpreferences.h"
 #include "gui/sdlgamepadkeynavigation.h"
+#include "gui/inputdedupfilter.h"
 
 #if defined(Q_OS_WIN32)
 #define IS_UNSPECIFIED_HANDLE(x) ((x) == INVALID_HANDLE_VALUE || (x) == NULL)
@@ -1117,6 +1119,14 @@ int main(int argc, char *argv[])
         engine.load(QUrl(QStringLiteral("qrc:/gui/main.qml")));
         if (engine.rootObjects().isEmpty())
             return -1;
+
+        // Drop native keyboard events that duplicate gamepad navigation keys
+        // (Steam Input can deliver both for a single button press).
+        for (QObject* rootObject : engine.rootObjects()) {
+            if (QQuickWindow* rootWindow = qobject_cast<QQuickWindow*>(rootObject)) {
+                InputDedupFilter::install(rootWindow);
+            }
+        }
     }
 
     int err = app.exec();

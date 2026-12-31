@@ -1,4 +1,5 @@
 #include "sdlgamepadkeynavigation.h"
+#include "inputdedupfilter.h"
 
 #include <QKeyEvent>
 #include <QGuiApplication>
@@ -299,6 +300,9 @@ void SdlGamepadKeyNavigation::sendKey(QEvent::Type type, Qt::Key key, Qt::Keyboa
     QGuiApplication* app = static_cast<QGuiApplication*>(QGuiApplication::instance());
     QWindow* focusWindow = app->focusWindow();
     if (focusWindow != nullptr) {
+        // Tell the dedup filter this event is ours, so it can drop a native
+        // duplicate that Steam Input may deliver for the same button press.
+        InputDedupFilter::SyntheticScope scope(type, key);
         QKeyEvent keyPressEvent(type, key, modifiers);
         app->sendEvent(focusWindow, &keyPressEvent);
     }

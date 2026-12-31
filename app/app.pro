@@ -199,8 +199,10 @@ SOURCES += \
     path.cpp \
     settings/mappingmanager.cpp \
     gui/sdlgamepadkeynavigation.cpp \
+    gui/inputdedupfilter.cpp \
     streaming/video/overlaymanager.cpp \
     backend/systemproperties.cpp \
+    backend/platforminfo.cpp \
     wm.cpp
 
 HEADERS += \
@@ -237,8 +239,10 @@ HEADERS += \
     path.h \
     settings/mappingmanager.h \
     gui/sdlgamepadkeynavigation.h \
+    gui/inputdedupfilter.h \
     streaming/video/overlaymanager.h \
-    backend/systemproperties.h
+    backend/systemproperties.h \
+    backend/platforminfo.h
 
 # Platform-specific renderers and decoders
 ffmpeg {

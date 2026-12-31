@@ -118,6 +118,15 @@ public:
     };
     Q_ENUM(CaptureSysKeysMode);
 
+    // What the Back button / Escape does at the top-level view
+    enum RootBackAction
+    {
+        RBA_CONFIRM, // Ask "Are you sure you want to quit?" (upstream behavior)
+        RBA_NONE,    // Do nothing; Steam owns exiting on Deck / Game Mode
+        RBA_QUIT,    // Quit immediately
+    };
+    Q_ENUM(RootBackAction);
+
     Q_PROPERTY(int width MEMBER width NOTIFY displayModeChanged)
     Q_PROPERTY(int height MEMBER height NOTIFY displayModeChanged)
     Q_PROPERTY(int fps MEMBER fps NOTIFY displayModeChanged)
@@ -155,6 +164,7 @@ public:
     Q_PROPERTY(bool swapFaceButtons MEMBER swapFaceButtons NOTIFY swapFaceButtonsChanged)
     Q_PROPERTY(bool keepAwake MEMBER keepAwake NOTIFY keepAwakeChanged)
     Q_PROPERTY(CaptureSysKeysMode captureSysKeysMode MEMBER captureSysKeysMode NOTIFY captureSysKeysModeChanged)
+    Q_PROPERTY(RootBackAction rootBackAction MEMBER rootBackAction NOTIFY rootBackActionChanged)
     Q_PROPERTY(Language language MEMBER language NOTIFY languageChanged);
 
     Q_INVOKABLE bool retranslate();
@@ -198,6 +208,7 @@ public:
     UIDisplayMode uiDisplayMode;
     Language language;
     CaptureSysKeysMode captureSysKeysMode;
+    RootBackAction rootBackAction;
     RendererSelection rendererSelection;
 
 signals:
@@ -234,6 +245,7 @@ signals:
     void reverseScrollDirectionChanged();
     void swapFaceButtonsChanged();
     void captureSysKeysModeChanged();
+    void rootBackActionChanged();
     void keepAwakeChanged();
     void languageChanged();
     void rendererSelectionChanged();

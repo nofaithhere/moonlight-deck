@@ -1245,6 +1245,53 @@ Flickable {
                     }
                 }
 
+                Label {
+                    width: parent.width
+                    id: rootBackActionTitle
+                    text: qsTr("Back button on the home screen")
+                    font.pointSize: 12
+                    wrapMode: Text.Wrap
+                }
+
+                AutoResizingComboBox {
+                    // ignore setting the index at first, and actually set it when the component is loaded
+                    Component.onCompleted: {
+                        var saved_rootbackaction = StreamingPreferences.rootBackAction
+                        currentIndex = 0
+                        for (var i = 0; i < rootBackActionListModel.count; i++) {
+                            var el_rootbackaction = rootBackActionListModel.get(i).val;
+                            if (saved_rootbackaction === el_rootbackaction) {
+                                currentIndex = i
+                                break
+                            }
+                        }
+
+                        activated(currentIndex)
+                    }
+
+                    id: rootBackActionComboBox
+                    textRole: "text"
+                    model: ListModel {
+                        id: rootBackActionListModel
+                        ListElement {
+                            text: qsTr("Do nothing (Steam handles exiting)")
+                            val: StreamingPreferences.RBA_NONE
+                        }
+                        ListElement {
+                            text: qsTr("Ask before quitting")
+                            val: StreamingPreferences.RBA_CONFIRM
+                        }
+                        ListElement {
+                            text: qsTr("Quit Moonlight")
+                            val: StreamingPreferences.RBA_QUIT
+                        }
+                    }
+                    // ::onActivated must be used, as it only listens for when the index is changed by a human
+                    onActivated : {
+                        StreamingPreferences.rootBackAction = rootBackActionListModel.get(currentIndex).val
+                    }
+                }
+
                 CheckBox {
                     id: connectionWarningsCheck
                     width: parent.width
