@@ -137,20 +137,34 @@ Environment facts this plan relies on:
   Done 2026-12-31 (first pass). Verified locally with an unpaired host only;
   the paired/grid/hero path still needs a paired Apollo host to confirm.
 
-- [ ] **2.7 Settings pages.** Split `SettingsView.qml` into
+- [x] **2.7 Settings pages.** Split `SettingsView.qml` into
   `settings/{Stream,Video,Audio,Input,UI}Page.qml` with a left rail and
   L1/R1 paging (map shoulder buttons to PageUp/PageDown in
   `sdlgamepadkeynavigation.cpp`). Same preference bindings.
   Verify: every setting still reads and writes the same key.
+  Done 2026-12-31. Deviation: kept one file. The controls reference each
+  other by id (FPS list depends on resolution, Advanced reads the bitrate
+  slider), so the seven upstream GroupBoxes became pages of a `StackLayout`
+  inside `SettingsView.qml` with an inline `SettingsPage` component and a
+  rail. Bindings untouched. Three combo boxes skipped their init when
+  `visible` was false; they now test `hasDesktopEnvironment` instead, since
+  non-current pages are hidden. Verified on Windows: rail, PageDown paging,
+  focus lands on the first control of each page.
 
-- [ ] **2.8 Dialogs.** Restyle `NavigableDialog` and `NavigableMessageDialog`
+- [x] **2.8 Dialogs.** Restyle `NavigableDialog` and `NavigableMessageDialog`
   via Theme: larger text, min width, PIN shown large and persistent in the
   pairing dialog. Verify: readable from a couch at 4K; gamepad nav intact.
+  Done 2026-12-31 (first pass): themed surface, dimmed overlay, 280-480 px
+  text column, `bigText` property used by both pairing dialogs for the PIN.
+  Couch readability and gamepad nav still need the on-device pass (2.9).
 
 - [ ] **2.9 Tag deck-v0.2.0.** Repeat the on-device matrix; update testing log.
 
 ## Follow-ups (not scheduled)
 
+- Apollo-specific features, see `docs/research/2026-12-31-artemis-comparison.md`:
+  permission bitmask errors, `virtualDisplay` launch flag, in-stream gamepad
+  overlay menu, server commands.
 - Automate adding the non-Steam shortcut in `deck-install.sh`.
 - Rebase `deck` onto upstream `master` after each upstream release.
 - Look at upstream #879 and #1152 once the UI work is done.
