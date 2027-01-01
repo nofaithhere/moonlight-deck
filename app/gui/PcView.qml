@@ -321,8 +321,9 @@ CenteredGridView {
         // don't allow edits to the rest of the window while open
         property string pin : "0000"
         property bool pairingInProgress : false
-        text:qsTr("Please enter %1 on your host PC. This dialog will close when pairing is completed.").arg(pin)+"\n\n"+
-             qsTr("If your host PC is running Sunshine, navigate to the Sunshine web UI to enter the PIN.")
+        text: qsTr("Enter this PIN on your host PC. This dialog will close when pairing is completed.") + "\n\n" +
+              qsTr("If your host PC is running Sunshine or Apollo, enter the PIN in its web UI.")
+        bigText: pin
         standardButtons: Dialog.Cancel
         onAboutToShow: {
             pairingInProgress = true
