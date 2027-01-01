@@ -30,6 +30,7 @@
 #define SER_SRVCERT "srvcert"
 #define SER_CUSTOMNAME "customname"
 #define SER_NVIDIASOFTWARE "nvidiasw"
+#define SER_VIRTUALDISPLAY "virtualdisplay"
 
 NvComputer::NvComputer(QSettings& settings)
 {
@@ -51,6 +52,7 @@ NvComputer::NvComputer(QSettings& settings)
                                     settings.value(SER_MANUALPORT, QVariant(DEFAULT_HTTP_PORT)).toUInt());
     this->serverCert = this->isCaTrustedIdentity() ? QSslCertificate() : QSslCertificate(settings.value(SER_SRVCERT).toByteArray());
     this->isNvidiaServerSoftware = settings.value(SER_NVIDIASOFTWARE).toBool();
+    this->useVirtualDisplay = settings.value(SER_VIRTUALDISPLAY).toBool();
 
     int appCount = settings.beginReadArray(SER_APPLIST);
     this->appList.reserve(appCount);
@@ -104,6 +106,7 @@ void NvComputer::serialize(QSettings& settings, bool serializeApps) const
     settings.setValue(SER_MANUALPORT, manualAddress.port());
     settings.setValue(SER_SRVCERT, serverCert.toPem());
     settings.setValue(SER_NVIDIASOFTWARE, isNvidiaServerSoftware);
+    settings.setValue(SER_VIRTUALDISPLAY, useVirtualDisplay);
 
     // Avoid deleting an existing applist if we couldn't get one
     if (!appList.isEmpty() && serializeApps) {
@@ -130,6 +133,7 @@ bool NvComputer::isEqualSerialized(const NvComputer &that) const
            this->manualAddress == that.manualAddress &&
            this->serverCert == that.serverCert &&
            this->isNvidiaServerSoftware == that.isNvidiaServerSoftware &&
+           this->useVirtualDisplay == that.useVirtualDisplay &&
            this->appList == that.appList;
 }
 
@@ -257,6 +261,18 @@ NvComputer::NvComputer(NvHTTP& http, QString serverInfo)
     this->pairState = NvHTTP::getXmlString(serverInfo, "PairStatus") == "1" ?
                 PS_PAIRED : PS_NOT_PAIRED;
     this->currentGameId = NvHTTP::getCurrentGame(serverInfo);
+
+    // Apollo extensions. Permission is a bitmask of what this client may do;
+    // Apollo sends "0" over plain HTTP, so only trust it once paired (HTTPS).
+    QString permission = NvHTTP::getXmlString(serverInfo, "Permission");
+    if (!permission.isEmpty() && this->pairState == PS_PAIRED) {
+        this->hasPermissionInfo = true;
+        this->permissions = permission.toUInt();
+    }
+    this->virtualDisplayCapable = NvHTTP::getXmlString(serverInfo, "VirtualDisplayCapable") == "true";
+    QString driverReady = NvHTTP::getXmlString(serverInfo, "VirtualDisplayDriverReady");
+    this->virtualDisplayDriverReady = driverReady.isEmpty() || driverReady == "true";
+
     this->appVersion = NvHTTP::getXmlString(serverInfo, "appversion");
     this->gfeVersion = NvHTTP::getXmlString(serverInfo, "GfeVersion");
     this->gpuModel = NvHTTP::getXmlString(serverInfo, "gputype");
@@ -639,6 +655,10 @@ bool NvComputer::update(const NvComputer& that)
     ASSIGN_IF_CHANGED(isNvidiaServerSoftware);
     ASSIGN_IF_CHANGED(maxLumaPixelsHEVC);
     ASSIGN_IF_CHANGED(gpuModel);
+    ASSIGN_IF_CHANGED(hasPermissionInfo);
+    ASSIGN_IF_CHANGED(permissions);
+    ASSIGN_IF_CHANGED(virtualDisplayCapable);
+    ASSIGN_IF_CHANGED(virtualDisplayDriverReady);
     if (this->isCaTrustedIdentity()) {
         if (!this->serverCert.isNull()) {
             this->serverCert = QSslCertificate();

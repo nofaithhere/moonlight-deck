@@ -21,7 +21,10 @@ class ComputerModel : public QAbstractListModel
         StatusUnknownRole,
         ServerSupportedRole,
         DetailsRole,
-        UuidRole
+        UuidRole,
+        VirtualDisplayRole,
+        VirtualDisplayCapableRole,
+        PermissionHintRole
     };
 
 public:
@@ -47,6 +50,8 @@ public:
     Q_INVOKABLE void wakeComputer(int computerIndex);
 
     Q_INVOKABLE void renameComputer(QString uuid, QString name);
+
+    Q_INVOKABLE void setVirtualDisplay(QString uuid, bool enable);
 
     Q_INVOKABLE Session* createSessionForCurrentGame(int computerIndex);
 

@@ -273,6 +273,7 @@ NvHTTP::startApp(QString verb,
                  bool localAudio,
                  int gamepadMask,
                  bool persistGameControllersOnDisconnect,
+                 bool virtualDisplay,
                  QString& rtspSessionUrl)
 {
     int riKeyId;
@@ -302,6 +303,9 @@ NvHTTP::startApp(QString verb,
                                    "&remoteControllersBitmap="+QString::number(gamepadMask)+
                                    "&gcmap="+QString::number(gamepadMask)+
                                    "&gcpersist="+QString::number(persistGameControllersOnDisconnect ? 1 : 0)+
+                                   // Apollo extension: stream from a fresh virtual display instead of the
+                                   // physical one. Other hosts ignore unknown parameters.
+                                   (virtualDisplay ? "&virtualDisplay=1" : "")+
                                    LiGetLaunchUrlQueryParameters(),
                                    LAUNCH_TIMEOUT_MS);
 
@@ -441,6 +445,13 @@ NvHTTP::getAppList()
                 if (!app.isInitialized()) {
                     qWarning() << "Invalid applist XML: incomplete app entry";
                     throw std::runtime_error("Invalid applist XML");
+                }
+
+                // Apollo answers with this single fake app when the client lacks the
+                // "List Apps" permission. We report that through NvComputer::permissions
+                // instead of showing it as a game.
+                if (app.id == 114514 && app.name == "Permission Denied") {
+                    continue;
                 }
 
                 apps.append(app);

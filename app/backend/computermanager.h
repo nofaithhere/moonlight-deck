@@ -246,6 +246,8 @@ public:
 
     void renameHost(QSharedPointer<NvComputer> computer, QString name);
 
+    void setHostVirtualDisplay(QSharedPointer<NvComputer> computer, bool enable);
+
     void clientSideAttributeUpdated(QSharedPointer<NvComputer> computer);
 
 signals:

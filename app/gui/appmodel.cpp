@@ -59,16 +59,30 @@ QString AppModel::getRunningAppName()
     return nullptr;
 }
 
-Session* AppModel::createSessionForApp(int appId)
+Session* AppModel::createSessionForApp(int appId, bool virtualDisplay)
 {
     for (const NvApp& candidate : std::as_const(m_AllApps)) {
         if (candidate.id == appId) {
             NvApp app = candidate;
-            return new Session(m_Computer, app);
+            Session* session = new Session(m_Computer, app);
+            session->setForceVirtualDisplay(virtualDisplay);
+            return session;
         }
     }
 
     return nullptr;
+}
+
+bool AppModel::hostSupportsVirtualDisplay()
+{
+    QReadLocker lock(&m_Computer->lock);
+    return m_Computer->virtualDisplayCapable;
+}
+
+bool AppModel::hostUsesVirtualDisplay()
+{
+    QReadLocker lock(&m_Computer->lock);
+    return m_Computer->useVirtualDisplay;
 }
 
 int AppModel::getDirectLaunchAppIndex()

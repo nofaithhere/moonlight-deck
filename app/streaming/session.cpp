@@ -609,6 +609,8 @@ Session::Session(QSharedPointer<NvComputer> computer, NvApp& app, StreamingPrefe
       m_IsFullScreen(m_Preferences->windowMode != StreamingPreferences::WM_WINDOWED || !WMUtils::isRunningDesktopEnvironment()),
       m_Computer(computer),
       m_App(app),
+      m_ForceVirtualDisplay(false),
+      m_UseVirtualDisplay(false),
       m_Window(nullptr),
       m_VideoDecoder(nullptr),
       m_DecoderLock(SDL_CreateMutex()),
@@ -837,6 +839,12 @@ bool Session::initialize(QQuickWindow* qtWindow)
     return true;
 }
 
+QString Session::apolloPermissionError(const QString& computerName)
+{
+    return tr("%1 has not granted this device permission to launch apps.").arg(computerName) + "\n\n" +
+           tr("Open Apollo's web UI on the host, find this device under the paired clients and enable the Launch permission, then try again.");
+}
+
 void Session::emitLaunchWarning(QString text)
 {
     if (m_Preferences->configurationWarnings) {
@@ -855,6 +863,10 @@ bool Session::validateLaunch(SDL_Window* testWindow)
     int maxLumaPixelsHEVC = 0;
     bool isSupportedServerVersion = false;
     bool isNvidiaServerSoftware = false;
+    bool launchPermitted = true;
+    bool wantVirtualDisplay = false;
+    bool virtualDisplayCapable = false;
+    bool virtualDisplayDriverReady = true;
     {
         QReadLocker lock(&m_Computer->lock);
         computerName = m_Computer->name;
@@ -864,6 +876,19 @@ bool Session::validateLaunch(SDL_Window* testWindow)
         maxLumaPixelsHEVC = m_Computer->maxLumaPixelsHEVC;
         isSupportedServerVersion = m_Computer->isSupportedServerVersion;
         isNvidiaServerSoftware = m_Computer->isNvidiaServerSoftware;
+
+        // Apollo: resuming the running app needs View or Launch; a fresh launch needs Launch.
+        if (m_Computer->currentGameId != 0) {
+            launchPermitted = m_Computer->hasPermission(NvComputer::PERM_VIEW) ||
+                              m_Computer->hasPermission(NvComputer::PERM_LAUNCH);
+        }
+        else {
+            launchPermitted = m_Computer->hasPermission(NvComputer::PERM_LAUNCH);
+        }
+
+        wantVirtualDisplay = m_ForceVirtualDisplay || m_Computer->useVirtualDisplay;
+        virtualDisplayCapable = m_Computer->virtualDisplayCapable;
+        virtualDisplayDriverReady = m_Computer->virtualDisplayDriverReady;
     }
 
     qInfo() << "Server GPU:" << gpuModel;
@@ -872,6 +897,23 @@ bool Session::validateLaunch(SDL_Window* testWindow)
     if (!isSupportedServerVersion) {
         emit displayLaunchError(tr("The version of GeForce Experience on %1 is not supported by this build of Moonlight. You must update Moonlight to stream from %1.").arg(computerName));
         return false;
+    }
+
+    if (!launchPermitted) {
+        emit displayLaunchError(apolloPermissionError(computerName));
+        return false;
+    }
+
+    if (wantVirtualDisplay) {
+        if (!virtualDisplayCapable) {
+            qWarning() << "Virtual display requested but" << computerName << "does not report VirtualDisplayCapable; launching on the physical display";
+        }
+        else {
+            m_UseVirtualDisplay = true;
+            if (!virtualDisplayDriverReady) {
+                emitLaunchWarning(tr("Apollo's virtual display driver is not ready on %1. The stream may fall back to the physical display.").arg(computerName));
+            }
+        }
     }
 
     if (m_Preferences->absoluteMouseMode && (!m_App.isAppCollectorGame || !isNvidiaServerSoftware)) {
@@ -1780,9 +1822,21 @@ bool Session::startConnectionAsync()
                       m_Preferences->playAudioOnHost,
                       m_InputHandler->getAttachedGamepadMask(),
                       !m_Preferences->multiController,
+                      m_UseVirtualDisplay,
                       rtspSessionUrl);
     } catch (const GfeHttpResponseException& e) {
-        emit displayLaunchError(tr("Host returned error: %1").arg(e.toQString()));
+        if (e.getStatusCode() == 403) {
+            // Apollo: this client's permissions don't allow the launch
+            QString computerName;
+            {
+                QReadLocker lock(&m_Computer->lock);
+                computerName = m_Computer->name;
+            }
+            emit displayLaunchError(apolloPermissionError(computerName));
+        }
+        else {
+            emit displayLaunchError(tr("Host returned error: %1").arg(e.toQString()));
+        }
         return false;
     } catch (const QtNetworkReplyException& e) {
         emit displayLaunchError(e.toQString());

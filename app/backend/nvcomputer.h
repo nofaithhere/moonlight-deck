@@ -128,6 +128,25 @@ public:
     bool isSupportedServerVersion = false;
     QString legacyUniqueId;
 
+    // Apollo extensions (ephemeral, reported in serverinfo over HTTPS).
+    // hasPermissionInfo is false for Sunshine/GFE hosts, where every
+    // permission is implicitly granted.
+    bool hasPermissionInfo = false;
+    quint32 permissions = 0;
+    bool virtualDisplayCapable = false;
+    bool virtualDisplayDriverReady = true;
+
+    // Apollo client permission bits (Apollo src/crypto.h, enum PERM)
+    static constexpr quint32 PERM_LIST = 0x01000000;
+    static constexpr quint32 PERM_VIEW = 0x02000000;
+    static constexpr quint32 PERM_LAUNCH = 0x04000000;
+
+    // Caller must hold lock. True for hosts that don't report permissions.
+    bool hasPermission(quint32 perm) const
+    {
+        return !hasPermissionInfo || (permissions & perm) != 0;
+    }
+
     // Persisted traits
     NvAddress localAddress;
     NvAddress remoteAddress;
@@ -141,6 +160,7 @@ public:
     QSslCertificate serverCert;
     QVector<NvApp> appList;
     bool isNvidiaServerSoftware = false;
+    bool useVirtualDisplay = false; // Client-side choice; only honoured by Apollo
     // Remember to update isEqualSerialized() when adding fields here!
 
     // Synchronization

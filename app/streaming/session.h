@@ -50,6 +50,13 @@ public:
 
     void setShouldExit(bool quitHostApp = false);
 
+    // Request an Apollo virtual display for this launch regardless of the
+    // host's per-host setting. Must be called before initialize().
+    void setForceVirtualDisplay(bool force)
+    {
+        m_ForceVirtualDisplay = force;
+    }
+
 signals:
     void stageStarting(QString stage);
 
@@ -77,6 +84,8 @@ private:
     bool validateLaunch(SDL_Window* testWindow);
 
     void emitLaunchWarning(QString text);
+
+    QString apolloPermissionError(const QString& computerName);
 
     IAudioRenderer* createAudioRenderer(const POPUS_MULTISTREAM_CONFIGURATION opusConfig);
 
@@ -161,6 +170,8 @@ private:
     AUDIO_RENDERER_CALLBACKS m_AudioCallbacks;
     QSharedPointer<NvComputer> m_Computer;
     NvApp m_App;
+    bool m_ForceVirtualDisplay;
+    bool m_UseVirtualDisplay;
     SDL_Window* m_Window;
     IVideoDecoder* m_VideoDecoder;
     SDL_mutex* m_DecoderLock;

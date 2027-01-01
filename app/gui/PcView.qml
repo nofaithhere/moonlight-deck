@@ -215,6 +215,14 @@ CenteredGridView {
                         testConnectionDialog.open()
                     }
                 }
+                NavigableMenuItem {
+                    checkable: true
+                    checked: model.virtualDisplay
+                    text: qsTr("Use virtual display")
+                    // Apollo on Windows only
+                    visible: model.online && model.paired && model.virtualDisplayCapable
+                    onTriggered: computerModel.setVirtualDisplay(model.uuid, !model.virtualDisplay)
+                }
 
                 NavigableMenuItem {
                     text: qsTr("Rename PC")

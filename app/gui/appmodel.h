@@ -30,7 +30,12 @@ public:
     // Must be called before any QAbstractListModel functions
     Q_INVOKABLE void initialize(ComputerManager* computerManager, QString computerUuid, bool showHiddenGames);
 
-    Q_INVOKABLE Session* createSessionForApp(int appId);
+    // virtualDisplay requests an Apollo virtual display for this launch only
+    Q_INVOKABLE Session* createSessionForApp(int appId, bool virtualDisplay = false);
+
+    // Apollo host traits, read at call time (not notifying properties)
+    Q_INVOKABLE bool hostSupportsVirtualDisplay();
+    Q_INVOKABLE bool hostUsesVirtualDisplay();
 
     Q_INVOKABLE int getDirectLaunchAppIndex();
 

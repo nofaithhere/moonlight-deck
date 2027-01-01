@@ -36,6 +36,10 @@ FocusScope {
     property bool selectedWakeable: false
     property bool selectedStatusUnknown: false
     property bool selectedServerSupported: true
+    // Apollo-only traits of the selected host
+    property bool selectedVirtualDisplay: false
+    property bool selectedVirtualDisplayCapable: false
+    property string selectedPermissionHint: ""
 
     property bool showHiddenGames: false
 
@@ -187,6 +191,9 @@ FocusScope {
         selectedWakeable = info.wakeable
         selectedStatusUnknown = info.statusUnknown
         selectedServerSupported = info.serverSupported
+        selectedVirtualDisplay = info.virtualDisplay
+        selectedVirtualDisplayCapable = info.virtualDisplayCapable
+        selectedPermissionHint = info.permissionHint
         if (hostSwitcher.currentIndex !== idx) {
             hostSwitcher.currentIndex = idx
         }
@@ -258,6 +265,9 @@ FocusScope {
         }
         if (!selectedPaired) {
             return qsTr("Not paired. Press %1 to pair with this PC.").arg(gamepadNav ? "A" : qsTr("Select"))
+        }
+        if (selectedPermissionHint.length > 0) {
+            return selectedPermissionHint
         }
         if (appModel !== null && gameGrid.count === 0) {
             return qsTr("This computer doesn't seem to have any applications or some applications are hidden")
@@ -459,7 +469,8 @@ FocusScope {
                     }
                 }
 
-                function launchOrResumeSelectedApp(quitExistingApp) {
+                // virtualDisplay: ask Apollo for a virtual display on this launch only
+                function launchOrResumeSelectedApp(quitExistingApp, virtualDisplay) {
                     if (home.StackView.status !== StackView.Active || appModel === null) {
                         return
                     }
@@ -479,7 +490,7 @@ FocusScope {
                     var component = Qt.createComponent("StreamSegue.qml")
                     stackView.push(component, {
                                        "appName": model.name,
-                                       "session": appModel.createSessionForApp(model.appid),
+                                       "session": appModel.createSessionForApp(model.appid, virtualDisplay === true),
                                        "isResume": runningId === model.appid
                                    })
                 }
@@ -526,6 +537,12 @@ FocusScope {
                         NavigableMenuItem {
                             text: model.running ? qsTr("Resume Game") : qsTr("Launch Game")
                             onTriggered: launchOrResumeSelectedApp(true)
+                        }
+                        NavigableMenuItem {
+                            text: qsTr("Launch with virtual display")
+                            onTriggered: launchOrResumeSelectedApp(true, true)
+                            // Apollo on Windows only; redundant when the host always uses one
+                            visible: !model.running && selectedVirtualDisplayCapable && !selectedVirtualDisplay
                         }
                         NavigableMenuItem {
                             text: qsTr("Quit Game")
@@ -610,6 +627,14 @@ FocusScope {
                 dropAppModel()
                 refreshSelected()
             }
+        }
+        NavigableMenuItem {
+            checkable: true
+            checked: selectedVirtualDisplay
+            text: qsTr("Use virtual display")
+            // Apollo on Windows only
+            visible: selectedOnline && selectedPaired && selectedVirtualDisplayCapable
+            onTriggered: computerModel.setVirtualDisplay(selectedUuid, !selectedVirtualDisplay)
         }
         NavigableMenuItem {
             text: qsTr("Add PC manually")

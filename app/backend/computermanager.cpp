@@ -953,6 +953,18 @@ void ComputerManager::renameHost(QSharedPointer<NvComputer> computer, QString na
     handleComputerStateChanged(computer);
 }
 
+void ComputerManager::setHostVirtualDisplay(QSharedPointer<NvComputer> computer, bool enable)
+{
+    {
+        QWriteLocker lock(&computer->lock);
+
+        computer->useVirtualDisplay = enable;
+    }
+
+    // Notify the UI and persist the change
+    handleComputerStateChanged(computer);
+}
+
 void ComputerManager::clientSideAttributeUpdated(QSharedPointer<NvComputer> computer)
 {
     // Notify the UI of the state change

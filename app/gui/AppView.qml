@@ -202,7 +202,8 @@ CenteredGridView {
             }
         }
 
-        function launchOrResumeSelectedApp(quitExistingApp)
+        // virtualDisplay: ask Apollo for a virtual display on this launch only
+        function launchOrResumeSelectedApp(quitExistingApp, virtualDisplay)
         {
             if (appGrid.StackView.status !== StackView.Active) {
                 return
@@ -224,7 +225,7 @@ CenteredGridView {
             var component = Qt.createComponent("StreamSegue.qml")
             stackView.push(component, {
                                "appName": model.name,
-                               "session": appModel.createSessionForApp(model.appid),
+                               "session": appModel.createSessionForApp(model.appid, virtualDisplay === true),
                                "isResume": runningId === model.appid
                            })
         }
@@ -304,6 +305,12 @@ CenteredGridView {
                 NavigableMenuItem {
                     text: model.running ? qsTr("Resume Game") : qsTr("Launch Game")
                     onTriggered: launchOrResumeSelectedApp(true)
+                }
+                NavigableMenuItem {
+                    text: qsTr("Launch with virtual display")
+                    onTriggered: launchOrResumeSelectedApp(true, true)
+                    // Apollo on Windows only; evaluated when the menu is created
+                    visible: !model.running && appModel.hostSupportsVirtualDisplay() && !appModel.hostUsesVirtualDisplay()
                 }
                 NavigableMenuItem {
                     text: qsTr("Quit Game")

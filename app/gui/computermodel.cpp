@@ -85,6 +85,25 @@ QVariant ComputerModel::data(const QModelIndex& index, int role) const
     }
     case UuidRole:
         return computer->uuid;
+    case VirtualDisplayRole:
+        return computer->useVirtualDisplay;
+    case VirtualDisplayCapableRole:
+        return computer->virtualDisplayCapable;
+    case PermissionHintRole:
+        // Apollo only. Explains why a paired, online host shows nothing or won't launch.
+        if (computer->state == NvComputer::CS_ONLINE &&
+                computer->pairState == NvComputer::PS_PAIRED &&
+                computer->hasPermissionInfo) {
+            if (!computer->hasPermission(NvComputer::PERM_LIST)) {
+                return tr("%1 has not granted this device permission to list apps.").arg(computer->name) + '\n' +
+                       tr("Open Apollo's web UI on the host, find this device under the paired clients and enable the List permission.");
+            }
+            if (!computer->hasPermission(NvComputer::PERM_LAUNCH) && !computer->hasPermission(NvComputer::PERM_VIEW)) {
+                return tr("%1 has not granted this device permission to launch or view apps.").arg(computer->name) + '\n' +
+                       tr("Open Apollo's web UI on the host, find this device under the paired clients and enable the Launch permission.");
+            }
+        }
+        return QString();
     default:
         return QVariant();
     }
@@ -114,6 +133,9 @@ QHash<int, QByteArray> ComputerModel::roleNames() const
     names[ServerSupportedRole] = "serverSupported";
     names[DetailsRole] = "details";
     names[UuidRole] = "uuid";
+    names[VirtualDisplayRole] = "virtualDisplay";
+    names[VirtualDisplayCapableRole] = "virtualDisplayCapable";
+    names[PermissionHintRole] = "permissionHint";
 
     return names;
 }
@@ -144,6 +166,9 @@ QVariantMap ComputerModel::computerInfo(int computerIndex)
     info["statusUnknown"] = data(idx, StatusUnknownRole);
     info["serverSupported"] = data(idx, ServerSupportedRole);
     info["uuid"] = data(idx, UuidRole);
+    info["virtualDisplay"] = data(idx, VirtualDisplayRole);
+    info["virtualDisplayCapable"] = data(idx, VirtualDisplayCapableRole);
+    info["permissionHint"] = data(idx, PermissionHintRole);
     return info;
 }
 
@@ -209,6 +234,16 @@ void ComputerModel::wakeComputer(int computerIndex)
 
     DeferredWakeHostTask* wakeTask = new DeferredWakeHostTask(m_Computers[computerIndex]);
     QThreadPool::globalInstance()->start(wakeTask);
+}
+
+void ComputerModel::setVirtualDisplay(QString uuid, bool enable)
+{
+    for (int i = 0; i < m_Computers.count(); i++) {
+        if (m_Computers[i]->uuid == uuid) {
+            m_ComputerManager->setHostVirtualDisplay(m_Computers[i], enable);
+            break;
+        }
+    }
 }
 
 void ComputerModel::renameComputer(QString uuid, QString name)
