@@ -35,13 +35,14 @@ Rectangle {
                 spacing: 8
 
                 Rectangle {
-                    width: 26
+                    width: Math.max(26, glyphLabel.implicitWidth + 12)
                     height: 26
-                    radius: width / 2
+                    radius: 13
                     color: Theme.glyphFill
                     anchors.verticalCenter: parent.verticalCenter
 
                     Label {
+                        id: glyphLabel
                         anchors.centerIn: parent
                         text: modelData.button
                         color: Theme.glyphText

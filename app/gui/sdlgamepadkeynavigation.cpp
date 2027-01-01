@@ -181,6 +181,13 @@ void SdlGamepadKeyNavigation::onPollingTimerFired()
             case SDL_CONTROLLER_BUTTON_X:
                 key = Qt::Key_Menu;
                 break;
+            case SDL_CONTROLLER_BUTTON_LEFTSHOULDER:
+                // Settings pages use PageUp/PageDown to switch sections
+                key = Qt::Key_PageUp;
+                break;
+            case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER:
+                key = Qt::Key_PageDown;
+                break;
             case SDL_CONTROLLER_BUTTON_Y:
             case SDL_CONTROLLER_BUTTON_START:
                 // HACK: We use this keycode to inform main.qml
