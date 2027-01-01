@@ -100,7 +100,9 @@ Environment facts this plan relies on:
 
 - [ ] **1.9 Tag deck-v0.1.0.** (Tags are `deck-v*`: the fork inherits upstream `v*` tags.) CI builds the release; install on the Deck via 0.3.
   Run the on-device matrix: Game Mode handheld, Game Mode docked, Desktop
-  Mode. Record results in `docs/plans/testing-log.md`.
+  Mode. Record results in `docs/testing/testing-log.md`.
+  Tag and release done 2026-12-31. The on-device matrix is still open; the
+  step-by-step script is `docs/testing/deck-on-device-checklist.md`.
 
 ## Phase 2: Milestone 2 UI redesign
 
@@ -160,11 +162,39 @@ Environment facts this plan relies on:
 
 - [ ] **2.9 Tag deck-v0.2.0.** Repeat the on-device matrix; update testing log.
 
+## Phase 3: Apollo extensions
+
+Background in `docs/research/2026-12-31-artemis-comparison.md`. Everything
+here degrades to stock behaviour on Sunshine and GFE hosts.
+
+- [x] **3.1 Permission bitmask.** `NvComputer` parses `Permission` from
+  serverinfo (only trusted once paired, since Apollo sends 0 over HTTP) and
+  exposes `hasPermission()`. `Session::validateLaunch` refuses up front with a
+  message naming the host and the fix; a 403 from `launch`/`resume` maps to
+  the same message. `ComputerModel` exposes `permissionHint`, shown by Home
+  in place of the empty grid when List (or Launch and View) is missing.
+  `NvHTTP::getAppList` drops Apollo's fake "Permission Denied" app.
+  Done 2026-12-31. Verified on Windows against the paired Apollo host that
+  serverinfo parsing works (virtual display items appear); the denied path
+  needs a permission change in Apollo's web UI, see checklist item 18.
+
+- [x] **3.2 Virtual display.** `virtualDisplay=1` launch parameter, sent only
+  when the host reports `VirtualDisplayCapable`. Per-host toggle
+  `useVirtualDisplay` persisted with the host ("Use virtual display" in the
+  Home host menu and the Manage PCs menu) and a one-shot "Launch with virtual
+  display" entry in the game options menu (Home and App views). Launch
+  warning when `VirtualDisplayDriverReady` is false.
+  Done 2026-12-31. Verified: both menu entries render, the toggle persists
+  across restarts (registry value), stream launch with the flag is untested.
+
+- [ ] **3.3 In-stream gamepad overlay menu.** Quit, disconnect, special keys,
+  performance HUD. Touches `app/streaming`, needs explicit approval first.
+
+- [ ] **3.4 Server commands.** Only after 3.3 exists to host them; requires a
+  `moonlight-common-c` patch (`LiSendExecServerCmd`).
+
 ## Follow-ups (not scheduled)
 
-- Apollo-specific features, see `docs/research/2026-12-31-artemis-comparison.md`:
-  permission bitmask errors, `virtualDisplay` launch flag, in-stream gamepad
-  overlay menu, server commands.
 - Automate adding the non-Steam shortcut in `deck-install.sh`.
 - Rebase `deck` onto upstream `master` after each upstream release.
 - Look at upstream #879 and #1152 once the UI work is done.

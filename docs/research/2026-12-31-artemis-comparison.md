@@ -50,6 +50,8 @@ vibration fallback, gamepad debug page, Android soft keyboard switching.
 
 ## Recommendation
 
+Status 2026-12-31: items 1 and 2 are implemented (plan Phase 3.1 and 3.2).
+
 Do in Moonlight Deck, in this order, after the current M2 UI work:
 
 1. Permission bitmask parsing and a readable error (small, prevents the most
